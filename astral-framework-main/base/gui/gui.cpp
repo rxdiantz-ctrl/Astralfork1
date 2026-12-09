@@ -1133,10 +1133,7 @@ namespace gui
         const i32    footer_top{ bounds.bottom - this->scaled( g_theme.m_nextgen_style ? NEXTGEN_FOOTER_HEIGHT : MENU_FOOTER_HEIGHT ) };
 
         const i32 corner{ this->scaled( 6 ) };
-        if ( g_theme.m_nextgen_style )
-            fill_rounded_box( bounds, corner, this->color( MENU_BACKGROUND ) );
-        else
-            g_render.box( bounds, this->color( MENU_BACKGROUND ), true );
+        fill_rounded_box( bounds, corner, this->color( MENU_BACKGROUND ) );
         if ( g_theme.m_nextgen_style )
         {
             fill_rounded_horizontal_gradient(
@@ -1146,8 +1143,15 @@ namespace gui
                                   header_bottom + corner }, this->color( MENU_BACKGROUND ), true );
         } else
         {
-            g_render.box( rect_t{ bounds.left, bounds.top, bounds.right, header_bottom },
+            // rounded top, square bottom edge, with an accent hairline riding the seam
+            fill_rounded_box( rect_t{ bounds.left, bounds.top, bounds.right, bounds.top + corner * 2 },
+                              corner, this->color( MENU_HEADER_BACKGROUND ) );
+            g_render.box( rect_t{ bounds.left, bounds.top + corner, bounds.right, header_bottom },
                           this->color( MENU_HEADER_BACKGROUND ), true );
+            fill_horizontal_gradient( rect_t{ bounds.left + corner, header_bottom - this->scaled( 2 ),
+                                              bounds.right - corner, header_bottom },
+                                      with_alpha( g_theme.m_accent, 200 ),
+                                      with_alpha( g_theme.m_accent_end, 200 ) );
         }
         if ( !g_theme.m_nextgen_style )
         {
@@ -1165,8 +1169,12 @@ namespace gui
                                   bounds.bottom - corner },
                           this->color( MENU_HEADER_BACKGROUND ), true );
         } else
-            g_render.box( rect_t{ bounds.left, footer_top, bounds.right, bounds.bottom },
+        {
+            fill_rounded_box( rect_t{ bounds.left, footer_top, bounds.right, bounds.bottom },
+                              corner, this->color( MENU_HEADER_BACKGROUND ) );
+            g_render.box( rect_t{ bounds.left, footer_top, bounds.right, bounds.bottom - corner },
                           this->color( MENU_HEADER_BACKGROUND ), true );
+        }
 
         // Dark Aero glass: cool reflected light along the chrome and a faint
         // submerged glow behind the content without sacrificing contrast.
@@ -1174,15 +1182,15 @@ namespace gui
                               bounds.right - ( g_theme.m_nextgen_style ? corner : 1 ),
                               bounds.top + this->scaled( 3 ) },
                       this->color( g_theme.m_nextgen_style ? color_t{ 255, 255, 255, 38 }
-                                                          : color_t{ 113, 242, 210, 34 } ), true );
+                                                          : color_t{ 255, 255, 255, 10 } ), true );
         if ( !g_theme.m_nextgen_style )
         {
             g_render.box( rect_t{ subnav.right, header_bottom,
                                   bounds.right, header_bottom + this->scaled( 22 ) },
-                          this->color( color_t{ 21, 124, 145, 18 } ), true );
+                          this->color( with_alpha( g_theme.m_accent, 14 ) ), true );
             g_render.box( rect_t{ subnav.right, footer_top - this->scaled( 18 ),
                                   bounds.right, footer_top },
-                          this->color( color_t{ 38, 181, 126, 10 } ), true );
+                          this->color( with_alpha( g_theme.m_accent_end, 8 ) ), true );
         }
     }
 
@@ -1210,11 +1218,7 @@ namespace gui
                        point_t{ bounds.right - 2, footer_top },
                        this->color( MENU_SECTION_SEPARATOR ) );
 
-        if ( g_theme.m_nextgen_style )
-            stroke_rounded_box( bounds, this->scaled( 6 ), this->color( MENU_OUTER_BORDER ) );
-        else
-            g_render.box( rect_t{ bounds.left, bounds.top, bounds.right - 1, bounds.bottom - 1 },
-                          this->color( MENU_OUTER_BORDER ) );
+        stroke_rounded_box( bounds, this->scaled( 6 ), this->color( MENU_OUTER_BORDER ) );
     }
 
     void window::draw_header( ) const
@@ -1455,9 +1459,9 @@ namespace gui
 
         draw_drop_shadow( popup, this->scaled( 12 ), this->scaled( 4 ),
                           this->color( color_t{ 0, 0, 0, 110 } ) );
-        g_render.box( popup, this->color( color_t{ 59, 63, 77, 255 } ), true );
+        g_render.box( popup, this->color( color_t{ 34, 32, 54, 255 } ), true );
         g_render.box( rect_t{ popup.left, popup.top, popup.right - 1, popup.bottom - 1 },
-                      this->color( color_t{ 71, 76, 91, 255 } ) );
+                      this->color( color_t{ 46, 43, 72, 255 } ) );
 
         const sub_tab *selected{ owner->subtab( this->m_selected_subnav ) };
         if ( selected )
@@ -1556,7 +1560,7 @@ namespace gui
                       this->color( MENU_HEADER_BACKGROUND ), true );
         g_render.box( rect_t{ bounds.left + 1, bounds.top + 1, bounds.right - 1,
                               bounds.top + this->scaled( 3 ) },
-                      this->color( color_t{ 113, 242, 210, 34 } ), true );
+                      this->color( color_t{ 167, 139, 250, 34 } ), true );
 
         i32 cursor{ bounds.left + this->scaled( MENU_HEADER_PADDING ) };
 

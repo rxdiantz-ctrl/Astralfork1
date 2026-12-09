@@ -172,13 +172,13 @@ inline void draw_toast( const toast_t &slot, i32 screen_width, i32 screen_height
         color_t shadow{ g_theme.m_shadow };
         shadow.a = static_cast< u8 >( static_cast< u32 >( shadow.a ) * show / 255u );
         gui::draw_drop_shadow( bounds, g_gui.scaled( 12 ), g_gui.scaled( 3 ), shadow );
-        gui::fill_rounded_box( bounds, radius, gui::with_alpha( color_t{ 34, 37, 47, 255 }, show ) );
+        gui::fill_rounded_box( bounds, radius, gui::with_alpha( color_t{ 22, 21, 34, 255 }, show ) );
         gui::fill_rounded_horizontal_gradient(
             rect_t{ left, top, right, header_bottom + radius }, radius,
             gui::with_alpha( g_theme.m_accent, show ),
             gui::with_alpha( g_theme.m_accent_end, show ), false );
         g_render.box( rect_t{ left + 1, header_bottom, right - 1, header_bottom + radius },
-                      gui::with_alpha( color_t{ 34, 37, 47, 255 }, show ), true );
+                      gui::with_alpha( color_t{ 22, 21, 34, 255 }, show ), true );
         gui::draw_nextgen_header_effect( rect_t{ left, top, right, header_bottom },
                                          static_cast< float >( now % 1000000ull ) * 0.001f, show,
                                          text_inset, g_gui.scaled( 6 ) );

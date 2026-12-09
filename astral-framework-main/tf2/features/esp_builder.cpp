@@ -11,8 +11,8 @@ ASTRAL_NO_DESTROY esp_builder g_esp_builder{ };
 // The preview is allowed to occupy the taller Nextgen shell. The old render target
 // matched only the 208x400 Classic design, so a Nextgen request was rejected and the
 // last Classic texture was subsequently stretched over the taller panel.
-constexpr i32 ESP_PREVIEW_TARGET_WIDTH{ NEXTGEN_COLUMN_WIDTH };
-constexpr i32 ESP_PREVIEW_TARGET_HEIGHT{ NEXTGEN_BASE_HEIGHT };
+constexpr i32 ESP_PREVIEW_TARGET_WIDTH{ 280 };
+constexpr i32 ESP_PREVIEW_TARGET_HEIGHT{ 620 };
 
 void esp_builder::begin_frame( )
 {

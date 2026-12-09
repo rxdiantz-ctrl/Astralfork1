@@ -8,7 +8,9 @@
 #include "player_mark_display.hpp"
 #include "preview.hpp"
 
-constexpr i32 PREVIEW_PANEL_WIDTH{ MENU_COLUMN_WIDTH };
+constexpr i32 PREVIEW_PANEL_WIDTH{ 208 }; // side panel keeps its own width; the menu columns grew
+constexpr i32 ESP_PREVIEW_ALLOC_WIDTH{ 280 };  // fixed off-screen target, independent of menu size
+constexpr i32 ESP_PREVIEW_ALLOC_HEIGHT{ 620 };
 
 constexpr i32   OVERLAY_HIT_EXPAND{ 4 };
 constexpr i32   OVERLAY_GLOW_ALPHA{ 90 };
@@ -315,17 +317,17 @@ public:
             i32 width{ this->m_bounds.right - this->m_bounds.left };
             i32 height{ this->m_bounds.bottom - this->m_bounds.top };
 
-            if ( width > NEXTGEN_COLUMN_WIDTH )
+            if ( width > ESP_PREVIEW_ALLOC_WIDTH )
             {
                 height = static_cast< i32 >( static_cast< i64 >( height ) *
-                                             NEXTGEN_COLUMN_WIDTH / width );
-                width = NEXTGEN_COLUMN_WIDTH;
+                                             ESP_PREVIEW_ALLOC_WIDTH / width );
+                width = ESP_PREVIEW_ALLOC_WIDTH;
             }
-            if ( height > NEXTGEN_BASE_HEIGHT )
+            if ( height > ESP_PREVIEW_ALLOC_HEIGHT )
             {
                 width = static_cast< i32 >( static_cast< i64 >( width ) *
-                                            NEXTGEN_BASE_HEIGHT / height );
-                height = NEXTGEN_BASE_HEIGHT;
+                                            ESP_PREVIEW_ALLOC_HEIGHT / height );
+                height = ESP_PREVIEW_ALLOC_HEIGHT;
             }
 
             g_esp_builder.set_viewport(

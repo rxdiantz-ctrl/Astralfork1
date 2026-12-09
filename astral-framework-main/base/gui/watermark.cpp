@@ -392,9 +392,9 @@ static i32 draw_strip( rect_t strip, color_t frame, const cell_t ( &cells )[ WAT
         gui::draw_drop_shadow( strip, g_gui.scaled( 10 ), g_gui.scaled( 3 ), shadow );
         const i32 radius{ g_gui.scaled( NEXTGEN_WATERMARK_RADIUS ) };
         gui::fill_rounded_box( strip, radius,
-                               gui::with_alpha( color_t{ 34, 37, 47, 255 }, opacity ) );
+                               gui::with_alpha( color_t{ 22, 21, 34, 255 }, opacity ) );
         gui::stroke_rounded_box( strip, radius,
-                                 gui::with_alpha( color_t{ 19, 21, 28, 255 }, opacity ) );
+                                 gui::with_alpha( color_t{ 12, 12, 19, 255 }, opacity ) );
         const rect_t header{ strip.left + 1, strip.top + 1, strip.right - 1, strip.bottom - 1 };
         gui::fill_horizontal_gradient( header,
                                        gui::with_alpha( g_theme.m_accent, opacity ),
@@ -468,8 +468,8 @@ static void draw_island( rect_t strip, const cell_t ( &cells )[ WATERMARK_MAX_CE
     const i32 radius{ g_gui.scaled( 7 ) };
     color_t shadow{ g_theme.m_shadow };
     gui::draw_drop_shadow( strip, g_gui.scaled( 13 ), g_gui.scaled( 4 ), shadow );
-    gui::fill_rounded_box( strip, radius, color_t{ 27, 30, 40, 248 } );
-    gui::stroke_rounded_box( strip, radius, color_t{ 14, 16, 22, 255 } );
+    gui::fill_rounded_box( strip, radius, color_t{ 20, 19, 31, 248 } );
+    gui::stroke_rounded_box( strip, radius, color_t{ 8, 8, 14, 255 } );
 
     const i32 header_bottom{ strip.top + g_gui.scaled( 20 ) };
     const rect_t header{ strip.left + 1, strip.top + 1, strip.right - 1, header_bottom };
@@ -480,12 +480,12 @@ static void draw_island( rect_t strip, const cell_t ( &cells )[ WATERMARK_MAX_CE
         g_theme.m_accent, g_theme.m_accent_end, false );
     g_render.box( rect_t{ strip.left + 1, header_bottom, strip.right - 1,
                           header_bottom + radius },
-                  color_t{ 27, 30, 40, 248 }, true );
+                  color_t{ 20, 19, 31, 248 }, true );
     gui::draw_nextgen_header_effect( rect_t{ header.left, header.top,
                                               header.right - radius, header.bottom },
                                      static_cast< float >( gui::clock( ) % 1000000ull ) * 0.001f,
                                      255, g_gui.scaled( 50 ), g_gui.scaled( 4 ) );
-    gui::stroke_rounded_box( strip, radius, color_t{ 14, 16, 22, 255 } );
+    gui::stroke_rounded_box( strip, radius, color_t{ 8, 8, 14, 255 } );
 
     const i32 header_y{ g_gui.text_center_y( header.top, header.bottom - header.top ) };
     const auto shadow_text = [&]( point_t at, const char *text, render::text_align align = render::text_align::left )

@@ -193,13 +193,13 @@ indicator_frame_t draw_indicator_frame( const indicator_card_t &card, const char
     {
         if ( g_theme.m_nextgen_style )
             gui::fill_rounded_box( bounds, g_gui.scaled( NEXTGEN_INDICATOR_RADIUS ),
-                                   gui::with_alpha( color_t{ 34, 37, 47, 255 }, enter ) );
+                                   gui::with_alpha( color_t{ 22, 21, 34, 255 }, enter ) );
         else
             g_render.box( bounds, gui::with_alpha( CARD_BACKGROUND, enter ), true );
     }
     const color_t outline{ gui::with_alpha(
         g_theme.m_nextgen_style
-            ? gui::mix_color( color_t{ 19, 21, 28, 255 }, g_theme.m_accent, glow / 3 )
+            ? gui::mix_color( color_t{ 12, 12, 19, 255 }, g_theme.m_accent, glow / 3 )
             : gui::mix_color( CARD_BORDER, g_theme.m_accent, glow ),
         enter ) };
     if ( g_theme.m_nextgen_style )
@@ -220,7 +220,7 @@ indicator_frame_t draw_indicator_frame( const indicator_card_t &card, const char
             gui::with_alpha( g_theme.m_accent_end, enter ), false );
         g_render.box( rect_t{ bounds.left + 1, title_row.bottom, bounds.right - 1,
                               title_row.bottom + radius },
-                      gui::with_alpha( color_t{ 34, 37, 47, 255 }, enter ), true );
+                      gui::with_alpha( color_t{ 22, 21, 34, 255 }, enter ), true );
         const i32 title_room{ gui::estimate_tiny_text_width( title ) + g_gui.scaled( INDICATOR_PADDING * 2 ) };
         gui::draw_nextgen_header_effect( title_row,
                                          static_cast< float >( gui::clock( ) % 1000000ull ) * 0.001f,

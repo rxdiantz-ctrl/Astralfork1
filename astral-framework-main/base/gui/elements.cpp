@@ -353,12 +353,29 @@ namespace gui
         const color_t border_off{ mix_color( CHECKBOX_BORDER_IDLE, CONTROL_BORDER_HOVER,
                                              hover_mix ) };
 
-        const i32 box_radius{ g_gui.scaled( 3 ) };
-
-        fill_rounded_box( rect_t{ left, box_top, left + box_size, box_top + box_size },
-                          box_radius, g_gui.color( mix_color( fill_off, fill_on, active_mix ) ) );
-        stroke_rounded_box( rect_t{ left, box_top, left + box_size, box_top + box_size },
-                            box_radius, g_gui.color( mix_color( border_off, fill_on, active_mix ) ) );
+        if ( g_theme.m_ateris_style )
+        {
+            const i32 inset{ g_gui.scaled( 2 ) };
+            g_render.box( rect_t{ left, box_top, left + box_size, box_top + box_size },
+                          g_gui.color( MENU_BACKGROUND ), true );
+            if ( active_mix )
+                g_render.box( rect_t{ left + inset, box_top + inset,
+                                      left + box_size - inset, box_top + box_size - inset },
+                              g_gui.color( with_alpha( g_theme.m_accent, active_mix ) ), true );
+            g_render.box( rect_t{ left, box_top, left + box_size - 1, box_top + box_size - 1 },
+                          g_gui.color( CONTROL_BORDER ) );
+        }
+        else
+        {
+            g_render.box( rect_t{ left, box_top, left + box_size, box_top + box_size },
+                          g_gui.color( mix_color( fill_off, fill_on, active_mix ) ), true );
+            g_render.line( point_t{ left + 1, box_top + 1 },
+                           point_t{ left + box_size - 2, box_top + 1 },
+                           g_gui.color( with_alpha( color_t{ 225, 255, 249 },
+                                                    static_cast< u8 >( 28 + active_mix / 3 ) ) ) );
+            g_render.box( rect_t{ left, box_top, left + box_size - 1, box_top + box_size - 1 },
+                          g_gui.color( mix_color( border_off, fill_on, active_mix ) ) );
+        }
 
         color_t label_color{ mix_color( CHECKBOX_TEXT_IDLE, CHECKBOX_TEXT_HOVER, hover_mix ) };
         label_color = mix_color( label_color, CHECKBOX_TEXT_ACTIVE, active_mix );
@@ -773,7 +790,7 @@ namespace gui
         g_render.box( this->m_popup, g_gui.color( POPUP_BACKGROUND ), true );
         g_render.line( point_t{ this->m_popup.left + 1, this->m_popup.top + 1 },
                        point_t{ this->m_popup.right - 2, this->m_popup.top + 1 },
-                       g_gui.color( color_t{ 232, 226, 255, 24 } ) );
+                       g_gui.color( color_t{ 176, 248, 232, 24 } ) );
 
         g_render.set_clip( this->m_popup );
 
@@ -882,30 +899,20 @@ namespace gui
                        g_gui.color( SLIDER_VALUE_COLOR ), value_text, false,
                        render::text_align::right );
 
-        // pill track, accent-gradient fill and a round grab at the end of it
-        const i32 pill{ ( track.bottom - track.top ) / 2 };
-
-        fill_rounded_box( track, pill, g_gui.color( CONTROL_BACKGROUND ) );
+        g_render.box( track, g_gui.color( CONTROL_BACKGROUND ), true );
+        g_render.line( point_t{ track.left + 1, track.top + 1 },
+                       point_t{ track.right - 2, track.top + 1 },
+                       g_gui.color( color_t{ 178, 248, 233, 24 } ) );
 
         const i32 fill_width{ static_cast< i32 >(
             math::clamp( progress, 0.0f, 1.0f ) * static_cast< float >( span ) + 0.5f ) };
 
         if ( fill_width > 0 )
         {
-            fill_rounded_horizontal_gradient( rect_t{ track.left + 1, track.top + 1,
-                                                      track.left + 1 + fill_width, track.bottom - 1 },
-                                              pill,
-                                              g_gui.color( g_theme.m_accent_alt ),
-                                              g_gui.color( dragging ? g_theme.m_slider_drag
-                                                                    : g_theme.m_accent ) );
-
-            const i32 knob{ g_gui.scaled( 7 ) };
-            const i32 knob_x{ track.left + 1 + fill_width };
-            const i32 knob_y{ ( track.top + track.bottom ) / 2 };
-
-            fill_rounded_box( rect_t{ knob_x - knob / 2, knob_y - knob / 2,
-                                      knob_x - knob / 2 + knob, knob_y - knob / 2 + knob },
-                              knob / 2, g_gui.color( SLIDER_NOTCH_COLOR ) );
+            g_render.box( rect_t{ track.left + 1, track.top + 1, track.left + 1 + fill_width,
+                                  track.bottom - 1 },
+                          g_gui.color( dragging ? g_theme.m_slider_drag : g_theme.m_accent ),
+                          true );
         }
 
         const color_t border_color{
@@ -913,7 +920,8 @@ namespace gui
                      : mix_color( SLIDER_BORDER, CONTROL_BORDER_HOVER, hover_mix )
         };
 
-        stroke_rounded_box( track, pill, g_gui.color( border_color ) );
+        g_render.box( rect_t{ track.left, track.top, track.right - 1, track.bottom - 1 },
+                      g_gui.color( border_color ) );
     }
 
     i32 slider_int::measure( ) const
@@ -1161,7 +1169,7 @@ namespace gui
         g_render.box( track, g_gui.color( CONTROL_BACKGROUND ), true );
         g_render.line( point_t{ track.left + 1, track.top + 1 },
                        point_t{ track.right - 2, track.top + 1 },
-                       g_gui.color( color_t{ 232, 226, 255, 24 } ) );
+                       g_gui.color( color_t{ 178, 248, 233, 24 } ) );
 
         const float pmin{ static_cast< float >( *this->m_min_value - this->m_minimum ) / denom };
         const float pmax{ static_cast< float >( *this->m_max_value - this->m_minimum ) / denom };
@@ -1273,16 +1281,21 @@ namespace gui
             text_color = BUTTON_TEXT_PRESS;
         }
 
-        // flat rounded button: no gloss, the accent only shows up on hover and press
-        const i32 radius{ g_gui.scaled( 4 ) };
-
-        if ( !this->m_pressed && hover_mix )
+        g_render.box( this->m_bounds, g_gui.color( background ), true );
+        if ( !this->m_pressed )
         {
-            border = mix_color( border, g_theme.m_accent, hover_mix / 2 );
+            const i32 middle{ this->m_bounds.top + math::bigger( 1, height / 2 ) };
+            g_render.box( rect_t{ this->m_bounds.left + 1, this->m_bounds.top + 1,
+                                  this->m_bounds.right - 1, middle },
+                          g_gui.color( with_alpha( color_t{ 180, 255, 240 },
+                                                   static_cast< u8 >( 13 + hover_mix / 9 ) ) ), true );
+            g_render.line( point_t{ this->m_bounds.left + 2, this->m_bounds.top + 1 },
+                           point_t{ this->m_bounds.right - 3, this->m_bounds.top + 1 },
+                           g_gui.color( color_t{ 205, 255, 245, 36 } ) );
         }
-
-        fill_rounded_box( this->m_bounds, radius, g_gui.color( background ) );
-        stroke_rounded_box( this->m_bounds, radius, g_gui.color( border ) );
+        g_render.box( rect_t{ this->m_bounds.left, this->m_bounds.top, this->m_bounds.right - 1,
+                              this->m_bounds.bottom - 1 },
+                      g_gui.color( border ) );
 
         g_render.text( MENU_FONT( ),
                        point_t{ this->m_bounds.left + width / 2,
@@ -1457,6 +1470,12 @@ namespace gui
 
     rect_t combo_box::well_bounds( ) const
     {
+        if ( g_theme.m_ateris_style )
+        {
+            const i32 top{ this->m_bounds.top + g_gui.scaled( 1 ) };
+            const i32 width{ ( this->m_bounds.right - this->m_bounds.left ) * 3 / 5 };
+            return rect_t{ this->m_bounds.left, top, this->m_bounds.left + width, top + g_gui.scaled( 15 ) };
+        }
         const i32 top{ this->m_bounds.top + g_gui.scaled( WIDGET_BLOCK_PADDING_TOP ) +
                        g_gui.scaled( WIDGET_LABEL_HEIGHT ) + g_gui.scaled( WIDGET_LABEL_GAP ) };
 
@@ -1484,6 +1503,7 @@ namespace gui
 
     i32 combo_box::measure( ) const
     {
+        if ( g_theme.m_ateris_style ) return g_gui.scaled( 20 );
         return g_gui.scaled( WIDGET_BLOCK_PADDING_TOP ) + g_gui.scaled( WIDGET_LABEL_HEIGHT ) +
                g_gui.scaled( WIDGET_LABEL_GAP ) + g_gui.scaled( WIDGET_WELL_HEIGHT ) +
                g_gui.scaled( WIDGET_BLOCK_PADDING_BOTTOM );
@@ -1682,9 +1702,9 @@ namespace gui
         const i32    label_top{ this->m_bounds.top + g_gui.scaled( WIDGET_BLOCK_PADDING_TOP ) };
 
         g_render.text( MENU_FONT( ),
-                       point_t{ this->m_bounds.left,
-                                g_gui.text_center_y( label_top,
-                                                     g_gui.scaled( WIDGET_LABEL_HEIGHT ) ) },
+                       point_t{ g_theme.m_ateris_style ? well.right + g_gui.scaled( 4 ) : this->m_bounds.left,
+                                g_theme.m_ateris_style ? g_gui.text_center_y( well.top, well_height )
+                                    : g_gui.text_center_y( label_top, g_gui.scaled( WIDGET_LABEL_HEIGHT ) ) },
                        g_gui.color( CONTROL_LABEL ), this->m_name );
 
         g_render.box( well,
@@ -1693,7 +1713,7 @@ namespace gui
                       true );
         g_render.line( point_t{ well.left + 1, well.top + 1 },
                        point_t{ well.right - 2, well.top + 1 },
-                       g_gui.color( with_alpha( color_t{ 232, 226, 255 },
+                       g_gui.color( with_alpha( color_t{ 190, 255, 242 },
                                                 static_cast< u8 >( 22 + hover_mix / 12 ) ) ) );
 
         const color_t border{ this->m_expanded ? g_theme.m_accent
@@ -1709,6 +1729,25 @@ namespace gui
         usize       selected_count{ };
 
         this->build_summary( summary, count_text, summary_text, selected_count );
+
+        char compact_summary[ 96 ]{ };
+        if ( g_theme.m_ateris_style )
+        {
+            const i32 divider{ well.right - g_gui.scaled( 15 ) };
+            g_render.line( point_t{ divider, well.top }, point_t{ divider, well.bottom - 1 }, g_gui.color( border ) );
+            const i32 available{ divider - well.left - g_gui.scaled( WIDGET_WELL_PADDING + 2 ) };
+            const string_view original{ summary_text };
+            if ( estimate_text_width( original ) > available )
+            {
+                usize length{ math::smaller( original.size( ), sizeof( compact_summary ) - 4 ) };
+                while ( length && estimate_text_width( string_view{ original.data( ), length } ) +
+                                      estimate_text_width( "..." ) > available )
+                    --length;
+                for ( usize index{ }; index < length; ++index ) compact_summary[ index ] = original[ index ];
+                for ( usize index{ }; index < 3; ++index ) compact_summary[ length + index ] = '.';
+                summary_text = compact_summary;
+            }
+        }
 
         g_render.text( MENU_FONT( ),
                        point_t{ well.left + g_gui.scaled( WIDGET_WELL_PADDING ),
@@ -1758,7 +1797,7 @@ namespace gui
         g_render.box( this->m_popup, g_gui.color( POPUP_BACKGROUND ), true );
         g_render.line( point_t{ this->m_popup.left + 1, this->m_popup.top + 1 },
                        point_t{ this->m_popup.right - 2, this->m_popup.top + 1 },
-                       g_gui.color( color_t{ 232, 226, 255, 24 } ) );
+                       g_gui.color( color_t{ 176, 248, 232, 24 } ) );
 
         g_render.set_clip( this->m_popup );
 
@@ -1934,7 +1973,7 @@ namespace gui
         g_render.box( box, g_gui.color( CONTROL_BACKGROUND ), true );
         g_render.line( point_t{ box.left + 1, box.top + 1 },
                        point_t{ box.right - 2, box.top + 1 },
-                       g_gui.color( color_t{ 232, 226, 255, 20 } ) );
+                       g_gui.color( color_t{ 178, 248, 233, 20 } ) );
 
         usize visible{ };
         for ( usize index{ }; index < this->m_item_count && index < this->m_rows.size( );
@@ -2074,7 +2113,7 @@ namespace gui
         g_render.box( box, g_gui.color( CONTROL_BACKGROUND ), true );
         g_render.line( point_t{ box.left + 1, box.top + 1 },
                        point_t{ box.right - 2, box.top + 1 },
-                       g_gui.color( color_t{ 232, 226, 255, 20 } ) );
+                       g_gui.color( color_t{ 178, 248, 233, 20 } ) );
 
         usize visible{ };
         usize painted{ };
@@ -2631,12 +2670,12 @@ namespace gui
                                 ( this->m_bounds.bottom - this->m_bounds.top ) / 2 };
         g_render.box( rect_t{ this->m_bounds.left + 1, this->m_bounds.top + 1,
                               this->m_bounds.right - 1, glass_bottom },
-                      g_gui.color( with_alpha( color_t{ 232, 226, 255 },
+                      g_gui.color( with_alpha( color_t{ 190, 255, 242 },
                                                static_cast< u8 >( 9 + hover_mix / 16 +
                                                                   focus_mix / 12 ) ) ), true );
         g_render.line( point_t{ this->m_bounds.left + 2, this->m_bounds.top + 1 },
                        point_t{ this->m_bounds.right - 3, this->m_bounds.top + 1 },
-                       g_gui.color( color_t{ 232, 226, 255, 25 } ) );
+                       g_gui.color( color_t{ 205, 255, 246, 25 } ) );
 
         g_render.box( rect_t{ this->m_bounds.left, this->m_bounds.top, this->m_bounds.right - 1,
                               this->m_bounds.bottom - 1 },

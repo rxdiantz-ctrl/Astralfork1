@@ -8,8 +8,8 @@
 
 namespace gui
 {
-    static i32 card_title_height( ) { return g_gui.scaled( g_theme.m_nextgen_style ? 32 : CARD_TITLE_HEIGHT ); }
-    static i32 card_padding_x( ) { return g_gui.scaled( g_theme.m_nextgen_style ? 14 : CARD_PADDING_X ); }
+    static i32 card_title_height( ) { return g_gui.scaled( g_theme.m_ateris_style ? 11 : g_theme.m_nextgen_style ? 32 : CARD_TITLE_HEIGHT ); }
+    static i32 card_padding_x( ) { return g_gui.scaled( g_theme.m_ateris_style ? 5 : g_theme.m_nextgen_style ? 14 : CARD_PADDING_X ); }
     static i32 card_padding_top( ) { return g_gui.scaled( g_theme.m_nextgen_style ? 11 : CARD_PADDING_TOP ); }
     static i32 card_padding_bottom( ) { return g_gui.scaled( g_theme.m_nextgen_style ? 15 : CARD_PADDING_BOTTOM ); }
     ASTRAL_FORCE_INLINE void think_element( baseobject *element, u32 delta )
@@ -106,41 +106,44 @@ namespace gui
     {
         const rect_t header{ bounds.left, bounds.top, bounds.right, bounds.top + header_height };
 
+        if ( g_theme.m_ateris_style )
+        {
+            draw_ateris_chrome( bounds, show );
+            return;
+        }
+
         g_render.blur( bounds, show );
         if ( g_theme.m_nextgen_style )
         {
             const i32 radius{ g_gui.scaled( 5 ) };
             draw_drop_shadow( bounds, g_gui.scaled( 12 ), g_gui.scaled( 3 ), with_alpha( g_theme.m_shadow, show ) );
-            fill_rounded_box( bounds, radius, with_alpha( color_t{ 24, 23, 38, 255 }, show ) );
+            fill_rounded_box( bounds, radius, with_alpha( color_t{ 37, 41, 53, 255 }, show ) );
             fill_rounded_horizontal_gradient( rect_t{ header.left, header.top, header.right, header.bottom + radius },
                                               radius, with_alpha( g_theme.m_accent, show ),
                                               with_alpha( g_theme.m_accent_end, show ) );
             g_render.box( rect_t{ bounds.left, header.bottom, bounds.right, bounds.bottom - radius },
-                          with_alpha( color_t{ 24, 23, 38, 255 }, show ), true );
+                          with_alpha( color_t{ 37, 41, 53, 255 }, show ), true );
             draw_nextgen_header_effect( header, static_cast< float >( clock( ) % 1000000ull ) * 0.001f,
                                         show, g_gui.scaled( 8 ), g_gui.scaled( 8 ) );
             stroke_rounded_box( bounds, radius, with_alpha( MENU_OUTER_BORDER, show ) );
             return;
         }
 
-        const i32 radius{ g_gui.scaled( 5 ) };
-
-        draw_drop_shadow( bounds, g_gui.scaled( 10 ), g_gui.scaled( 3 ),
-                          with_alpha( g_theme.m_shadow, show ) );
-        fill_rounded_box( bounds, radius, with_alpha( PANEL_BACKGROUND, show ) );
-        fill_rounded_box( rect_t{ header.left, header.top, header.right, header.top + radius * 2 },
-                          radius, with_alpha( PANEL_HEADER_BACKGROUND, show ) );
-        g_render.box( rect_t{ header.left, header.top + radius, header.right, header.bottom },
-                      with_alpha( PANEL_HEADER_BACKGROUND, show ), true );
+        g_render.box( bounds, with_alpha( PANEL_BACKGROUND, show ), true );
+        g_render.box( header, with_alpha( PANEL_HEADER_BACKGROUND, show ), true );
 
         if ( bounds.bottom > header.bottom )
         {
-            g_render.box( rect_t{ header.left + radius, header.bottom - g_gui.scaled( 2 ),
-                                  header.right - radius, header.bottom },
-                          with_alpha( g_theme.m_accent, static_cast< u8 >( 150 * show / 255 ) ), true );
+            g_render.line( point_t{ header.left, header.bottom },
+                           point_t{ header.right - 1, header.bottom },
+                           with_alpha( MENU_SECTION_SEPARATOR, show ) );
         }
 
-        stroke_rounded_box( bounds, radius, with_alpha( MENU_OUTER_BORDER, show ) );
+        g_render.box( rect_t{ bounds.left + 1, bounds.top + 1, bounds.right - 2,
+                              bounds.bottom - 2 },
+                      with_alpha( PANEL_INNER_BORDER, show ) );
+        g_render.box( rect_t{ bounds.left, bounds.top, bounds.right - 1, bounds.bottom - 1 },
+                      with_alpha( g_theme.m_accent, show ) );
     }
 
     bool label_matches( string_view label, string_view filter )
@@ -441,35 +444,42 @@ namespace gui
         const rect_t bounds{ this->m_bounds };
         const i32    title_bottom{ bounds.top + card_title_height( ) };
 
-        const i32 card_radius{ g_gui.scaled( 4 ) };
-
-        fill_rounded_box( bounds, card_radius, g_gui.color( CARD_BACKGROUND ) );
-        // rounded top, square underside, so the title bar hugs the card corners
-        fill_rounded_box( rect_t{ bounds.left + 1, bounds.top + 1, bounds.right - 1,
-                                  title_bottom + card_radius },
-                          card_radius, g_gui.color( CARD_TITLE_BACKGROUND ) );
-        g_render.box( rect_t{ bounds.left + 1, title_bottom - card_radius, bounds.right - 1,
-                              title_bottom }, g_gui.color( CARD_TITLE_BACKGROUND ), true );
-        g_render.box( rect_t{ bounds.left + 1, title_bottom, bounds.right - 1,
-                              title_bottom + card_radius }, g_gui.color( CARD_BACKGROUND ), true );
+        g_render.box( bounds, g_gui.color( CARD_BACKGROUND ), true );
+        if ( g_theme.m_ateris_style )
+        {
+            const i32 center{ ( bounds.left + bounds.right ) / 2 };
+            const i32 half_label{ estimate_text_width( this->m_title ) / 2 + g_gui.scaled( 4 ) };
+            const i32 top{ bounds.top + card_title_height( ) / 2 };
+            g_render.box( rect_t{ bounds.left, top, bounds.right - 1, bounds.bottom - 1 },
+                          g_gui.color( CARD_BORDER ) );
+            g_render.box( rect_t{ center - half_label, top, center + half_label, top + 1 },
+                          g_gui.color( CARD_BACKGROUND ), true );
+            g_render.text( MENU_FONT( ), point_t{ center, g_gui.text_center_y( bounds.top, card_title_height( ) ) },
+                           g_gui.color( CARD_TITLE_TEXT ), this->m_title, false, render::text_align::center );
+        }
+        else
+        {
+        g_render.box( rect_t{ bounds.left + 1, bounds.top + 1, bounds.right - 1, title_bottom },
+                      g_gui.color( CARD_TITLE_BACKGROUND ), true );
         if ( !g_theme.m_nextgen_style )
         {
-            // accent tick before the title, faint rule under it
-            g_render.box( rect_t{ bounds.left + g_gui.scaled( 4 ), bounds.top + g_gui.scaled( 5 ),
-                                  bounds.left + g_gui.scaled( 6 ), title_bottom - g_gui.scaled( 4 ) },
-                          g_gui.color( g_theme.m_accent ), true );
-            g_render.line( point_t{ bounds.left + 3, title_bottom },
-                           point_t{ bounds.right - 4, title_bottom }, g_gui.color( CARD_RULE ) );
+            g_render.line( point_t{ bounds.left + 2, bounds.top + 2 },
+                           point_t{ bounds.right - 3, bounds.top + 2 },
+                           g_gui.color( color_t{ 126, 239, 215, 28 } ) );
+            g_render.box( rect_t{ bounds.left, bounds.top, bounds.right - 1, bounds.bottom - 1 },
+                          g_gui.color( CARD_BORDER ) );
+            g_render.line( point_t{ bounds.left + 1, title_bottom },
+                           point_t{ bounds.right - 2, title_bottom }, g_gui.color( CARD_RULE ) );
         }
-        stroke_rounded_box( bounds, card_radius, g_gui.color( CARD_BORDER ) );
 
         g_render.text( g_theme.m_nextgen_style ? MENU_FONT_BOLD( ) : MENU_FONT( ),
                        point_t{ g_theme.m_nextgen_style ? ( bounds.left + bounds.right ) / 2
-                                                        : bounds.left + card_padding_x( ) + g_gui.scaled( 3 ),
+                                                        : bounds.left + card_padding_x( ),
                                 g_gui.text_center_y( bounds.top + 1, card_title_height( ) - 1 ) },
                        g_gui.color( CARD_TITLE_TEXT ), this->m_title, false,
                        g_theme.m_nextgen_style ? render::text_align::center
                                                : render::text_align::left );
+        }
 
         const u8 card_fade{ g_gui.fade( ) };
 
@@ -622,7 +632,7 @@ namespace gui
     void sub_tab::layout( rect_t content )
     {
         this->m_content = content;
-        const i32 gap{ g_gui.scaled( g_theme.m_nextgen_style ? NEXTGEN_GAP : MENU_COLUMN_GAP ) };
+        const i32 gap{ g_gui.scaled( g_theme.m_ateris_style ? 2 : g_theme.m_nextgen_style ? NEXTGEN_GAP : MENU_COLUMN_GAP ) };
         const i32 view_height{ content.bottom - content.top };
         usize full_count{ };
         for ( const group_box *group : this->m_groups )
@@ -673,7 +683,8 @@ namespace gui
             }
 
             const usize column{ static_cast< usize >( group->column( ) ) };
-            const i32 column_width{ g_gui.scaled( g_theme.m_nextgen_style ? NEXTGEN_COLUMN_WIDTH : MENU_COLUMN_WIDTH ) };
+            const i32 column_width{ g_theme.m_ateris_style ? ( content.right - content.left - gap ) / 2 :
+                                    g_gui.scaled( g_theme.m_nextgen_style ? NEXTGEN_COLUMN_WIDTH : MENU_COLUMN_WIDTH ) };
             const i32 left{ content.left + static_cast< i32 >( column ) * ( column_width + gap ) };
             const i32 right{ column ? content.right : left + column_width };
             const i32   size{ math::smaller( group->measure( ), view_height ) };
